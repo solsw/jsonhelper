@@ -108,6 +108,12 @@ func TestIndentAny(t *testing.T) {
 		want    string
 		wantErr bool
 	}{
+		{name: "1e",
+			args: args{
+				v: make(chan int),
+			},
+			wantErr: true,
+		},
 		{name: "1",
 			args: args{
 				v: struct {

@@ -13,15 +13,12 @@ func IndentRW(r io.Reader, w io.Writer, prefix, indent string) error {
 	if err != nil {
 		return err
 	}
-	var buf bytes.Buffer
-	if err := json.Indent(&buf, bb, prefix, indent); err != nil {
+	var dst bytes.Buffer
+	if err := json.Indent(&dst, bb, prefix, indent); err != nil {
 		return err
 	}
-	_, err = buf.WriteTo(w)
-	if err != nil {
-		return err
-	}
-	return nil
+	_, err = dst.WriteTo(w)
+	return err
 }
 
 // IndentStr returns the indented form of JSON string 'j'.

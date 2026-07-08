@@ -7,6 +7,11 @@ import (
 	"testing"
 )
 
+func resetDefaults() {
+	DefaultPrefix = ""
+	DefaultIndent = "    "
+}
+
 func TestDefaultRW(t *testing.T) {
 	type args struct {
 		r io.Reader
@@ -110,4 +115,46 @@ func TestDefaultAny(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestDefaultIndentMutation(t *testing.T) {
+	t.Cleanup(resetDefaults)
+
+	DefaultPrefix = ">"
+	DefaultIndent = "\t"
+
+	t.Run("DefaultRW picks up mutation", func(t *testing.T) {
+		w := &bytes.Buffer{}
+		if err := DefaultRW(strings.NewReader(`{"i":1}`), w); err != nil {
+			t.Fatal(err)
+		}
+		want := "{\n>\t\"i\": 1\n>}"
+		if got := w.String(); got != want {
+			t.Errorf("DefaultRW() = %q, want %q", got, want)
+		}
+	})
+
+	t.Run("DefaultStr picks up mutation", func(t *testing.T) {
+		got, err := DefaultStr(`{"i":1}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := "{\n>\t\"i\": 1\n>}"
+		if got != want {
+			t.Errorf("DefaultStr() = %q, want %q", got, want)
+		}
+	})
+
+	t.Run("DefaultAny picks up mutation", func(t *testing.T) {
+		got, err := DefaultAny(struct {
+			I int `json:"i"`
+		}{I: 1})
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := "{\n>\t\"i\": 1\n>}"
+		if got != want {
+			t.Errorf("DefaultAny() = %q, want %q", got, want)
+		}
+	})
 }

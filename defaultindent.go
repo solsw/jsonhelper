@@ -6,9 +6,11 @@ import (
 
 // https://docs.openstack.org/doc-contrib-guide/json-conv.html
 var (
-	// Default prefix (see [json.Indent]). Assign desired value here, if needed.
+	// Default prefix (see [json.Indent]).
+	// Set once at program startup before first use, if needed.
 	DefaultPrefix = ""
-	// Default indent (see [json.Indent]). Assign desired value here, if needed.
+	// Default indent (see [json.Indent]).
+	// Set once at program startup before first use, if needed.
 	DefaultIndent = "    "
 )
 

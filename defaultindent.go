@@ -14,7 +14,8 @@ var (
 	DefaultIndent = "    "
 )
 
-// DefaultRW reads JSON data from [io.Reader] and writes default indented JSON data to [io.Writer].
+// DefaultRW calls [IndentRW] with [DefaultPrefix] and [DefaultIndent].
+// It reads r to EOF and buffers the indented output before writing to w.
 func DefaultRW(r io.Reader, w io.Writer) error {
 	return IndentRW(r, w, DefaultPrefix, DefaultIndent)
 }

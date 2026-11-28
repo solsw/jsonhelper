@@ -6,7 +6,8 @@ import (
 	"io"
 )
 
-// IndentRW reads JSON data from [io.Reader] and writes indented JSON data to [io.Writer].
+// IndentRW reads a JSON value from r and writes its indented form to w.
+// It reads to EOF and buffers both the input and the indented output before writing to w.
 // (See [json.Indent] for 'prefix' and 'indent' usage.)
 func IndentRW(r io.Reader, w io.Writer, prefix, indent string) error {
 	bb, err := io.ReadAll(r)

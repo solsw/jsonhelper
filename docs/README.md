@@ -51,6 +51,16 @@ Set them once at program startup, before first use, if you need different values
 | `DefaultStr(j string) (string, error)` | Like `IndentStr` using the default prefix and indent. |
 | `DefaultAny(v any) (string, error)` | Like `IndentAny` using the default prefix and indent. |
 
+## Reader and writer behavior
+
+`IndentRW` and `DefaultRW` expect one JSON value. They read to EOF and buffer
+both the input and the formatted output in memory. When supplying input through
+a pipe, close its writing end after the value so formatting can finish.
+
+If reading fails or the input is invalid JSON, the function returns the error
+before writing anything. If the writer returns an error, the function returns
+that error and the destination may already contain part of the formatted JSON.
+
 ## Examples
 
 Indent a JSON string:
@@ -78,7 +88,7 @@ if err != nil {
 fmt.Println(out)
 ```
 
-Reader to writer:
+Indent JSON from standard input and write it to standard output.
 
 ```go
 if err := jsonhelper.DefaultRW(os.Stdin, os.Stdout); err != nil {

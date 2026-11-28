@@ -2,9 +2,11 @@ package jsonhelper
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"strings"
 	"testing"
+	"testing/iotest"
 )
 
 func TestIndentRW(t *testing.T) {
@@ -63,6 +65,43 @@ func TestIndentRW(t *testing.T) {
 				t.Errorf("IndentRW() = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestIndentRWReadError(t *testing.T) {
+	wantErr := errors.New("read failed")
+	r := io.MultiReader(strings.NewReader(`{"i":1}`), iotest.ErrReader(wantErr))
+	var dst bytes.Buffer
+	err := IndentRW(r, &dst, "", "  ")
+	if !errors.Is(err, wantErr) {
+		t.Errorf("IndentRW() error = %v, want %v", err, wantErr)
+	}
+	if dst.Len() != 0 {
+		t.Errorf("IndentRW() wrote %q after a read error", dst.String())
+	}
+}
+
+type writerFunc func([]byte) (int, error)
+
+func (f writerFunc) Write(p []byte) (int, error) { return f(p) }
+
+func TestIndentRWPartialWriteError(t *testing.T) {
+	wantErr := errors.New("write failed")
+	dst := make([]byte, 0, 2)
+	w := writerFunc(func(p []byte) (int, error) {
+		n := min(len(p), cap(dst)-len(dst))
+		dst = append(dst, p[:n]...)
+		if n < len(p) {
+			return n, wantErr
+		}
+		return n, nil
+	})
+	err := IndentRW(strings.NewReader(`{"i":1}`), w, "", "  ")
+	if !errors.Is(err, wantErr) {
+		t.Errorf("IndentRW() error = %v, want %v", err, wantErr)
+	}
+	if got := string(dst); got != "{\n" {
+		t.Errorf("IndentRW() wrote %q, want %q", got, "{\n")
 	}
 }
 
